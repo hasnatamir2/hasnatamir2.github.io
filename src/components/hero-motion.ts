@@ -255,7 +255,7 @@ export function startHeroMotion({
       resizeObserver.disconnect()
       document.removeEventListener('pointermove', followPointer)
       root.removeEventListener('pointerleave', resetGaze)
-      window.removeEventListener('blur', resetGaze)
+      window.removeEventListener('blur-sm', resetGaze)
       motionQuery.removeEventListener('change', preferenceChanged)
       document.removeEventListener('visibilitychange', syncMotion)
     },

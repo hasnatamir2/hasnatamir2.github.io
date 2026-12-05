@@ -4,14 +4,11 @@ import { useState } from 'react'
 import { motion, stagger, useReducedMotion } from 'motion/react'
 import type { Skill } from '../types/content'
 import { cn } from '../lib/utils'
-import Badge from './ui/badge'
+import { Badge } from './ui/badge'
+import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group'
 
 type SkillCategoryLabel =
-  | 'All'
-  | 'Frontend'
-  | 'Backend'
-  | 'Tools & DevOps'
-  | 'Testing'
+  'All' | 'Frontend' | 'Backend' | 'Tools & DevOps' | 'Testing'
 
 enum SkillCategory {
   ALL = 'all',
@@ -81,25 +78,23 @@ export default function Skills({ skills }: { skills: Skill[] }) {
           </p>
         </div>
 
-        <div className='mb-6 flex flex-wrap gap-2 sm:mb-8'>
+        <ToggleGroup
+          aria-label='Filter skills'
+          value={[activeFilter]}
+          onValueChange={(value) => setActiveFilter(value[0] as SkillCategory)}
+          deselectable={false}
+          className='mb-6 w-full flex-wrap rounded-none sm:mb-8'
+        >
           {filters.map((filter) => (
-            <button
+            <ToggleGroupItem
               key={filter.value}
-              type='button'
-              onClick={() => setActiveFilter(filter.value)}
-              aria-pressed={activeFilter === filter.value}
-              className={cn(
-                'border border-border px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:px-4 sm:text-sm',
-                {
-                  'border-blue-600 bg-blue-600/10 text-blue-600 dark:border-blue-400 dark:bg-blue-400/10 dark:text-blue-400':
-                    activeFilter === filter.value,
-                }
-              )}
+              value={filter.value}
+              className='h-auto cursor-pointer rounded-none border border-border px-3 py-2 text-xs font-normal text-muted-foreground hover:border-primary hover:bg-transparent hover:text-primary aria-pressed:border-blue-600 aria-pressed:bg-blue-600/10 aria-pressed:text-blue-600 sm:px-4 sm:text-sm dark:aria-pressed:border-blue-400 dark:aria-pressed:bg-blue-400/10 dark:aria-pressed:text-blue-400'
             >
               {filter.label}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
 
         {/* Skills Grid */}
         <motion.div
@@ -129,7 +124,7 @@ export default function Skills({ skills }: { skills: Skill[] }) {
               }}
             >
               <Badge
-                classNames={cn(
+                className={cn(
                   'group relative cursor-pointer border px-3 py-2 text-center text-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-softGlow motion-reduce:transform-none motion-reduce:transition-none sm:px-4 sm:py-3 sm:text-base',
                   getSkillColor(skill.category)
                 )}

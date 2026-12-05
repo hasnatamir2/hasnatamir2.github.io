@@ -48,7 +48,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <SectionLink
           href='#main-content'
-          className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-background focus:p-3'
+          className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:bg-background focus:p-3'
         >
           Skip to content
         </SectionLink>

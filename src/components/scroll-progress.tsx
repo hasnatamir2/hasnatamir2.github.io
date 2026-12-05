@@ -41,11 +41,12 @@ export default function ScrollProgress() {
   return (
     <div
       aria-hidden='true'
-      className='fixed left-0 right-0 top-0 z-50 h-1 overflow-hidden'
+      // The open mobile menu shows progress itself, so the bar steps aside.
+      className='fixed left-0 right-0 top-0 z-50 h-0.5 overflow-hidden [body:has(#mobile-nav-panel)_&]:hidden'
     >
       <div
         ref={barRef}
-        className='h-full origin-left bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400'
+        className='h-full origin-left bg-linear-to-r from-blue-600 via-blue-500 to-blue-400'
         style={{ transform: 'scaleX(0)' }}
       />
     </div>

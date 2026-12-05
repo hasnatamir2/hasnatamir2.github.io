@@ -2,10 +2,8 @@ import { ImageResponse } from 'next/og'
 import { getSiteSettings } from '../../../sanity/lib/data'
 import { urlFor } from '../../../sanity/lib/image'
 
-export const runtime = 'nodejs'
-
 export async function GET() {
-  const { data: settings } = await getSiteSettings()
+  const settings = await getSiteSettings()
   if (!settings)
     return new Response('Portfolio content unavailable', { status: 503 })
   const hero = settings.hero
