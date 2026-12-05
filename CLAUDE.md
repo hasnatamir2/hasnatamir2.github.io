@@ -17,7 +17,7 @@ No test suite is configured.
 
 ## Architecture
 
-This is a **Next.js 16.5 + Sanity CMS portfolio site** deployed on Netlify.
+This is a **Next.js 16.5 + Sanity CMS portfolio site** deployed on Vercel.
 
 ### Data Flow
 
