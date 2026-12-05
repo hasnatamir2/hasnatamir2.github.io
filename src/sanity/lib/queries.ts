@@ -71,6 +71,7 @@ export const projectsQuery = `
     github,
     image{asset, crop, hotspot},
     "imageAlt": image.alt,
+    "imageBlur": image.asset->metadata.lqip,
     featured,
     category
   }
@@ -161,6 +162,7 @@ export const homePageQuery = `{
     github,
     image{asset, crop, hotspot},
     "imageAlt": image.alt,
+    "imageBlur": image.asset->metadata.lqip,
     featured,
     category
   },

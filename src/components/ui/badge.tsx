@@ -1,24 +1,17 @@
-import { cn } from '@/src/lib/utils'
-import { CSSProperties, ReactNode } from 'react'
+import type * as React from 'react'
+import { cn } from 'cn'
 
-const Badge = ({
-  children,
-  classNames,
-}: {
-  classNames?: string
-  styles?: CSSProperties
-  children: ReactNode
-}) => {
+function Badge({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
+      data-slot='badge'
       className={cn(
-        'border border-blue-600/20 bg-blue-600/10 text-blue-600 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-400 px-3 py-1 text-xs flex items-center',
-        classNames
+        'flex items-center border border-blue-600/20 bg-blue-600/10 px-3 py-1 text-xs text-blue-600 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-400',
+        className
       )}
-    >
-      {children}
-    </span>
+      {...props}
+    />
   )
 }
 
-export default Badge
+export { Badge }

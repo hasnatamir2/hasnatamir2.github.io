@@ -1,16 +1,33 @@
 'use client'
 
 import type { Project } from '../types/content'
-import { sanityToNextImg, cn } from '../lib/utils'
+import { cn } from '../lib/utils'
+import {
+  cardImage,
+  detailImage,
+  preloadDetailImage,
+} from '../lib/project-image'
 import Link from 'next/link'
-import Badge from './ui/badge'
+import { Badge } from './ui/badge'
 import BottomSheet from './ui/bottom-sheet'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TECH_THRESHOLD } from '../lib/constants'
 
 export default function Projects({ projects }: { projects: Project[] }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+
+  useEffect(() => {
+    // Fetched ahead of time so the details sheet opens with its image ready.
+    const preload = () =>
+      projects.filter((project) => project.image).forEach(preloadDetailImage)
+    if (document.readyState === 'complete') {
+      preload()
+      return
+    }
+    window.addEventListener('load', preload, { once: true })
+    return () => window.removeEventListener('load', preload)
+  }, [projects])
 
   return (
     <>
@@ -65,23 +82,21 @@ function ProjectCard({
 
   return (
     <article
-      role='button'
-      aria-haspopup='dialog'
-      tabIndex={0}
-      onClick={onViewDetails}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onViewDetails()
-        }
-      }}
       className={cn(
-        `group relative col-span-1 row-span-1 h-full w-full cursor-pointer overflow-hidden border border-border bg-transparent bg-gradient-to-br from-card to-background p-6 text-left transition-all duration-300 ease-in-out hover:-translate-y-1 hover:rotate-0.5 hover:shadow-glow dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 sm:p-8 xl:col-span-4`,
+        `group relative col-span-1 row-span-1 h-full w-full cursor-pointer overflow-hidden border border-border bg-transparent bg-linear-to-br from-card to-background p-6 text-left transition-all duration-300 ease-in-out hover:-translate-y-1 hover:rotate-0.5 hover:shadow-glow dark:bg-linear-to-br dark:from-gray-900 dark:to-gray-800 sm:p-8 xl:col-span-4`,
         {
           'sm:col-span-2 xl:col-span-8 xl:row-span-2': project.featured,
         }
       )}
     >
+      <button
+        type='button'
+        aria-haspopup='dialog'
+        aria-label={`View details for ${project.title}`}
+        onClick={onViewDetails}
+        className='absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
+      />
+
       {project.image && (
         <div
           className={cn(
@@ -91,24 +106,20 @@ function ProjectCard({
             }
           )}
         >
-          <div className='relative h-full w-full overflow-hidden rounded-2xl border-2 border-blue-600/30 shadow-2xl backdrop-blur-sm dark:border-blue-400/30'>
+          <div className='relative h-full w-full overflow-hidden rounded-2xl border-2 border-blue-600/30 shadow-2xl backdrop-blur-xs dark:border-blue-400/30'>
             <Image
-              src={sanityToNextImg(project.image, 384)}
-              alt={
-                project.imageAlt?.trim() || `${project.title} project preview`
-              }
-              fill
-              sizes={isFeatured ? '(min-width: 768px) 192px, 128px' : '128px'}
+              {...cardImage(project)}
+              alt={cardImage(project).alt}
               className='object-cover opacity-40 transition-opacity duration-500 group-hover:opacity-50'
             />
-            <div className='absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-black/50'></div>
+            <div className='absolute inset-0 bg-linear-to-br from-transparent via-transparent to-black/50'></div>
           </div>
         </div>
       )}
 
-      <div className='absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100 dark:from-blue-400/10'></div>
+      <div className='absolute inset-0 bg-linear-to-br from-blue-600/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100 dark:from-blue-400/10'></div>
 
-      <div className='relative z-10 space-y-4'>
+      <div className='pointer-events-none relative z-20 space-y-4'>
         {project.featured && (
           <span className='mb-6 text-xs uppercase tracking-wider text-blue-600 dark:text-blue-400'>
             Featured Project
@@ -162,7 +173,7 @@ function ProjectCard({
             {visibleTechnologies.map((tech) => (
               <Badge
                 key={tech._id}
-                classNames={
+                className={
                   !isFeatured
                     ? 'px-2 py-1 bg-blue-600/20 dark:bg-blue-400/20 text-blue-600 dark:text-blue-400 text-xs'
                     : 'px-3'
@@ -173,7 +184,7 @@ function ProjectCard({
             ))}
 
             {hasOverflowTech && (
-              <Badge classNames='px-2 py-1 text-xs'>
+              <Badge className='px-2 py-1 text-xs'>
                 +{remainingCount} more
               </Badge>
             )}
@@ -192,8 +203,7 @@ function ProjectCard({
                   href={project.link}
                   target='_blank'
                   rel='noopener noreferrer'
-                  onClick={(e) => e.stopPropagation()}
-                  className='flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline'
+                  className='pointer-events-auto flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline'
                 >
                   Visit Website
                 </Link>
@@ -203,8 +213,7 @@ function ProjectCard({
                   href={project.github}
                   target='_blank'
                   rel='noopener noreferrer'
-                  onClick={(e) => e.stopPropagation()}
-                  className='flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline'
+                  className='pointer-events-auto flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:underline'
                 >
                   Github
                 </Link>
@@ -237,12 +246,8 @@ function ProjectDetailView({
           {project.image && (
             <div className='relative mb-4 h-48 w-full overflow-hidden border border-border md:mb-6 md:h-64'>
               <Image
-                src={sanityToNextImg(project.image, 1280)}
-                alt={
-                  project.imageAlt?.trim() || `${project.title} project preview`
-                }
-                fill
-                sizes='(min-width: 768px) 624px, calc(100vw - 32px)'
+                {...detailImage(project)}
+                alt={detailImage(project).alt}
                 className='object-contain'
               />
             </div>
@@ -295,7 +300,7 @@ function ProjectDetailView({
             </h5>
             <div className='flex flex-wrap gap-2'>
               {project.technologies.map((tech) => (
-                <Badge key={tech._id} classNames='px-2 md:px-3 text-xs'>
+                <Badge key={tech._id} className='px-2 md:px-3 text-xs'>
                   {tech.name}
                 </Badge>
               ))}

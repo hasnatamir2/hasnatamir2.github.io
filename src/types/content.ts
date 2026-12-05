@@ -49,6 +49,7 @@ export type Project = {
   github?: string | null
   image?: SanityImageSource | null
   imageAlt?: string | null
+  imageBlur?: string | null
   featured?: boolean
   category?: string
 }
@@ -57,7 +58,7 @@ export type Skill = {
   _id?: string
   name: string
   years?: number
-  category: 'frontend' | 'backend' | 'devops'
+  category: 'frontend' | 'backend' | 'devops' | 'testing'
 }
 
 export interface EmailTemplateProps {

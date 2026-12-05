@@ -57,7 +57,7 @@ export default function Sidebar({
   }
 
   return (
-    <aside className='fixed left-0 top-0 z-50 flex h-[100dvh] w-72 flex-col justify-between gap-8 overflow-y-auto border-r border-border bg-background p-8'>
+    <aside className='fixed left-0 top-0 z-50 flex h-dvh w-72 flex-col justify-between gap-8 overflow-y-auto border-r border-border bg-background p-8'>
       <div className='shrink-0 space-y-5'>
         <div>
           <TerminalLogo size={90} />
@@ -82,6 +82,7 @@ export default function Sidebar({
               <SectionLink
                 key={item.name}
                 href={item.href}
+                aria-current={isActive ? 'location' : undefined}
                 className={`group flex items-center gap-3 py-2 text-sm text-muted-foreground transition-colors ${
                   isActive
                     ? 'text-foreground'

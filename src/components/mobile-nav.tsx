@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import SectionLink from './section-link'
+import SectionMap, { readPosition, type Position } from './section-map'
 import BottomSheet from './ui/bottom-sheet'
 import { Menu, Moon, Sun } from 'lucide-react'
 import type { PersonalInfo } from '../types/content'
@@ -10,20 +10,16 @@ import { useTheme } from 'next-themes'
 import { TerminalLogo } from './logo'
 import { GithubIcon, LinkedinIcon, EnvelopeIcon } from '@sanity/icons'
 
-const navLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Contact', href: '#contact' },
-]
-
 export default function MobileNav({
   personalInfo,
 }: {
   personalInfo: PersonalInfo
 }) {
   const [open, setOpen] = useState(false)
+  const [position, setPosition] = useState<Position>({
+    id: 'home',
+    progress: 0,
+  })
   const [isMobile, setIsMobile] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -49,19 +45,25 @@ export default function MobileNav({
   return (
     <>
       <div className='fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 lg:hidden'>
-        <div className='border-t border-blue-500 bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6 sm:py-4'>
+        <div className='bg-background/95 px-4 py-3 backdrop-blur-xs sm:px-6 sm:py-4'>
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-2 text-sm font-medium tracking-wide'>
               <TerminalLogo size={40} className='h-10 w-10 shrink-0' />
               <div>
                 <p className='text-sm'>{personalInfo.name}</p>
-                <p className='text-xs text-gray-400'>{personalInfo.title}</p>
+                <p className='text-xs text-muted-foreground'>
+                  {personalInfo.title}
+                </p>
               </div>
             </div>
             <button
               type='button'
-              onClick={() => setOpen((prev) => !prev)}
-              className='inline-flex items-center gap-2 border border-border px-3 py-2 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground'
+              onClick={() => {
+                // Read before the sheet locks page scrolling.
+                setPosition(readPosition())
+                setOpen((prev) => !prev)
+              }}
+              className='inline-flex min-h-[44px] items-center gap-2 border border-border px-3 text-sm text-muted-foreground transition-colors hover:text-foreground'
               aria-expanded={open}
               aria-controls='mobile-nav-panel'
               aria-haspopup='dialog'
@@ -80,18 +82,7 @@ export default function MobileNav({
         title='Navigation'
         id='mobile-nav-panel'
       >
-        <nav aria-label='Mobile navigation' className='grid grid-cols-2 gap-2'>
-          {navLinks.map((link) => (
-            <SectionLink
-              key={link.name}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className='border border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground'
-            >
-              {link.name}
-            </SectionLink>
-          ))}
-        </nav>
+        <SectionMap position={position} onNavigate={() => setOpen(false)} />
 
         <div className='mt-4 flex items-center justify-between'>
           <div className='flex items-center gap-3'>
@@ -99,7 +90,7 @@ export default function MobileNav({
               href={personalInfo.github}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-muted-foreground transition-colors hover:text-foreground'
+              className='flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground'
               aria-label='GitHub'
             >
               <GithubIcon className='h-6 w-6' />
@@ -108,14 +99,14 @@ export default function MobileNav({
               href={personalInfo.linkedin}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-muted-foreground transition-colors hover:text-foreground'
+              className='flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground'
               aria-label='LinkedIn'
             >
               <LinkedinIcon className='h-6 w-6' />
             </Link>
             <Link
               href={`mailto:${personalInfo.email}`}
-              className='text-muted-foreground transition-colors hover:text-foreground'
+              className='flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground'
               aria-label='Email'
             >
               <EnvelopeIcon className='h-6 w-6' />
@@ -125,7 +116,7 @@ export default function MobileNav({
           <button
             type='button'
             onClick={toggleTheme}
-            className='inline-flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground'
+            className='inline-flex min-h-[44px] items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground'
             aria-label='Toggle theme'
           >
             {resolvedTheme === 'dark' ? (

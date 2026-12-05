@@ -17,13 +17,13 @@ No test suite is configured.
 
 ## Architecture
 
-This is a **Next.js 16 + Sanity CMS portfolio site** deployed on Netlify.
+This is a **Next.js 16.5 + Sanity CMS portfolio site** deployed on Vercel.
 
 ### Data Flow
 
-All content is stored in Sanity CMS and fetched at build time with ISR (revalidate every 300 seconds). The single-page app fetches all data in one batched GROQ query (`homePageQuery`) from `src/sanity/lib/queries.ts`, called via `getHomePageData()` in `src/sanity/lib/data.ts`, which wraps `sanityFetch` from `src/sanity/lib/live.ts`.
+All content is stored in Sanity CMS. The app uses Next.js Cache Components (`cacheComponents`, `partialPrefetching`): the readers in `src/sanity/lib/data.ts` are `'use cache'` functions with a 5 minute `cacheLife`. The single-page app fetches everything in one batched GROQ query (`homePageQuery`).
 
-Cache invalidation is handled via a webhook at `/api/revalidate` that triggers tag-based revalidation.
+Cache invalidation is handled via a webhook at `/api/revalidate` that triggers tag-based revalidation. With Cache Components, `revalidate`/`dynamic`/`runtime` segment exports are not allowed.
 
 ### Sanity Schema Types
 
@@ -53,4 +53,4 @@ RESEND_API_KEY=                   # for contact form emails
 
 ### Styling
 
-Tailwind CSS with `tailwind-merge` + `clsx` (via `src/lib/utils.ts`). Prettier with `prettier-plugin-tailwindcss` for class sorting. `TECH_THRESHOLD = 2` in `src/lib/constants.ts` controls minimum years to display a technology badge.
+Tailwind CSS v4 (theme in `src/app/styles/globals.css`) with `cn` from `src/lib/utils.ts`. Prettier with `prettier-plugin-tailwindcss` for class sorting. `TECH_THRESHOLD` in `src/lib/constants.ts` is the number of technology badges shown on a project card. Components in `src/components/ui/` are shadcn on the ui-sdk base (`components.json`, style `ui-sdk-nova`), restyled for this site.

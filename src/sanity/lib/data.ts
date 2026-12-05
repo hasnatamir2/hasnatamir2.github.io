@@ -1,74 +1,33 @@
-import { cache } from 'react'
-import { sanityFetch } from './live'
-import {
-  achievementsQuery,
-  coreCompetenciesQuery,
-  experiencesQuery,
-  homePageQuery,
-  openSourceContributionsQuery,
-  projectsQuery,
-  projectImagesQuery,
-  siteSettingsQuery,
-  skillsQuery,
-  speakingEngagementsQuery,
-} from './queries'
+import { cacheLife, cacheTag } from 'next/cache'
+import { client } from './client'
+import { homePageQuery, projectImagesQuery, siteSettingsQuery } from './queries'
 
-export const getSiteSettings = cache(async () => {
-  return sanityFetch({
-    query: siteSettingsQuery,
-    tags: ['siteSettings'],
-    stega: false,
-  })
-})
+// The revalidate webhook expires these tags; the timer is the fallback.
+const contentLife = { stale: 300, revalidate: 300, expire: 60 * 60 * 24 * 30 }
 
-export async function getExperiences() {
-  return sanityFetch({ query: experiencesQuery, tags: ['experiences'] })
-}
-
-export async function getProjects() {
-  return sanityFetch({ query: projectsQuery, tags: ['projects'] })
+export async function getSiteSettings() {
+  'use cache'
+  cacheLife(contentLife)
+  cacheTag('siteSettings')
+  return client.fetch(siteSettingsQuery, {}, { stega: false })
 }
 
 export async function getProjectImages() {
-  return sanityFetch({
-    query: projectImagesQuery,
-    tags: ['projects', 'homepage'],
-    stega: false,
-  })
-}
-
-export async function getSkills() {
-  return sanityFetch({ query: skillsQuery, tags: ['skills'] })
-}
-
-export async function getCoreCompetencies() {
-  return sanityFetch({
-    query: coreCompetenciesQuery,
-    tags: ['coreCompetencies'],
-  })
-}
-
-export async function getOpenSourceContributions() {
-  return sanityFetch({
-    query: openSourceContributionsQuery,
-    tags: ['openSourceContributions'],
-  })
-}
-
-export async function getAchievements() {
-  return sanityFetch({ query: achievementsQuery, tags: ['achievements'] })
-}
-
-export async function getSpeakingEngagements() {
-  return sanityFetch({
-    query: speakingEngagementsQuery,
-    tags: ['speakingEngagements'],
-  })
+  'use cache'
+  cacheLife(contentLife)
+  cacheTag('projects', 'homepage')
+  return client.fetch(projectImagesQuery, {}, { stega: false })
 }
 
 export async function getHomePageData() {
-  return sanityFetch({
-    query: homePageQuery,
-    tags: ['homepage'],
-  })
+  'use cache'
+  cacheLife(contentLife)
+  cacheTag('homepage')
+  return client.fetch(homePageQuery)
+}
+
+export async function getCurrentYear() {
+  'use cache'
+  cacheLife('days')
+  return new Date().getFullYear()
 }

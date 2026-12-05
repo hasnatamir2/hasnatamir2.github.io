@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from 'next/cache'
-import { type NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse, connection } from 'next/server'
 import { parseBody } from 'next-sanity/webhook'
 
 export async function POST(req: NextRequest) {
@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  await connection()
   return NextResponse.json({
     message: '✅ Revalidation endpoint is ready',
     timestamp: new Date().toISOString(),

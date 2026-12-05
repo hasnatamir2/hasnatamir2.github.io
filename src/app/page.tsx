@@ -9,15 +9,16 @@ import Skills from '../components/skills'
 import Contact from '../components/contact'
 import Footer from '../components/footer'
 import MobileNav from '../components/mobile-nav'
-import { getHomePageData, getSiteSettings } from '../sanity/lib/data'
-import { SanityLive } from '../sanity/lib/live'
+import {
+  getCurrentYear,
+  getHomePageData,
+  getSiteSettings,
+} from '../sanity/lib/data'
 
-// ISR: Revalidate every 5 minutes (300 seconds)
-// Pages are static but refresh automatically
-export const revalidate = 300
+export const instant = true
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { data: settings } = await getSiteSettings()
+  const settings = await getSiteSettings()
   const title = settings?.seo.title || DEFAULT_TITLE
   const description = settings?.seo.description || DEFAULT_DESCRIPTION
   const image = settings?.seo.image?.asset
@@ -75,7 +76,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const { data } = await getHomePageData()
+  const [data, year] = await Promise.all([getHomePageData(), getCurrentYear()])
 
   const {
     siteSettings,
@@ -129,7 +130,7 @@ export default async function Home() {
         <Sidebar personalInfo={siteSettings} />
       </div>
 
-      <main id='main-content' className='lg:ml-72'>
+      <main id='main-content' className='pb-20 lg:ml-72 lg:pb-0'>
         <Hero personalInfo={siteSettings} stats={siteSettings?.stats} />
 
         <Projects projects={projects} />
@@ -140,13 +141,10 @@ export default async function Home() {
 
         <Contact personalInfo={siteSettings} />
 
-        <Footer personalInfo={siteSettings} />
+        <Footer personalInfo={siteSettings} year={year} />
       </main>
 
       <MobileNav personalInfo={siteSettings} />
-
-      {/* Sanity Live Preview (only in development/preview) */}
-      <SanityLive />
     </div>
   )
 }

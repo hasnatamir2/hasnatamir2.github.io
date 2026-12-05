@@ -1,63 +1,151 @@
-@import './hero.css';
-@import './footer.css';
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './hero.css' layer(components);
+@import './footer.css' layer(components);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+
+  --animate-gradient: gradient 8s linear infinite;
+  --animate-fade-in: fadeIn 0.6s ease-out forwards;
+  --animate-slide-up: slideUp 0.6s ease-out forwards;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  --shadow-glow: 0 20px 40px rgba(59, 130, 246, 0.15);
+  --shadow-softGlow: 0 4px 12px rgba(59, 130, 246, 0.2);
+
+  --rotate-0_5: 0.5deg;
+
+  @keyframes gradient {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
 
 
 @layer base {
   :root {
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
+    --input: var(--border);
+    --ring: var(--primary);
+    --destructive: hsl(0 72% 45%);
+
     /* Light mode */
-    --background: 34 22% 94%;
-    --foreground: 223 21% 15%;
+    --background: hsl(34 22% 94%);
+    --foreground: hsl(223 21% 15%);
 
-    --card: 34 35% 99%;
-    --card-foreground: 223 21% 15%;
+    --card: hsl(34 35% 99%);
+    --card-foreground: hsl(223 21% 15%);
 
-    --primary: 219 78% 52%;
-    --primary-foreground: 0 0% 100%;
+    --primary: hsl(219 78% 52%);
+    --primary-foreground: hsl(0 0% 100%);
 
-    --secondary: 28 18% 92%;
-    --secondary-foreground: 223 18% 20%;
+    --secondary: hsl(28 18% 92%);
+    --secondary-foreground: hsl(223 18% 20%);
 
-    --muted: 30 16% 90%;
-    --muted-foreground: 223 10% 45%;
+    --muted: hsl(30 16% 90%);
+    --muted-foreground: hsl(223 10% 40%);
 
-    --accent: 219 78% 52%;
-    --accent-foreground: 0 0% 100%;
+    --accent: hsl(219 78% 52%);
+    --accent-foreground: hsl(0 0% 100%);
 
-    --border: 220 14% 86%;
+    --border: hsl(220 14% 86%);
   }
 
 
   .dark {
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
+    --input: var(--border);
+    --ring: var(--primary);
+    --destructive: hsl(0 80% 70%);
+
     /* Neutral charcoal background (NOT blue) */
-    --background: 220 8% 12%;
+    --background: hsl(220 8% 12%);
     /* #1b1d20 */
-    --foreground: 220 10% 92%;
+    --foreground: hsl(220 10% 92%);
 
     /* Elevated surface layers */
-    --card: 220 8% 15%;
+    --card: hsl(220 8% 15%);
     /* #222428 */
-    --card-foreground: 220 10% 92%;
+    --card-foreground: hsl(220 10% 92%);
 
     /* Keep brand blue strong */
-    --primary: 217 91% 60%;
+    --primary: hsl(217 91% 60%);
     /* #3b82f6 */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: hsl(0 0% 100%);
 
     /* Neutral layering */
-    --secondary: 220 6% 20%;
-    --secondary-foreground: 220 10% 92%;
+    --secondary: hsl(220 6% 20%);
+    --secondary-foreground: hsl(220 10% 92%);
 
-    --muted: 220 6% 18%;
-    --muted-foreground: 220 6% 60%;
+    --muted: hsl(220 6% 18%);
+    --muted-foreground: hsl(220 6% 60%);
 
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
+    --accent: hsl(217 91% 60%);
+    --accent-foreground: hsl(0 0% 100%);
 
-    --border: 220 6% 22%;
+    --border: hsl(220 6% 22%);
 
     /* Shadows tuned for dark */
     --shadow-glow: 0 20px 40px rgba(59, 130, 246, 0.12);
@@ -74,33 +162,10 @@
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--primary));
+    outline: 2px solid var(--primary);
     outline-offset: 3px;
   }
 
-  [data-sheet-pointer-focus]:focus-visible {
-    outline: none;
-  }
-}
-
-/* ========================================
-   UTILITIES
-   ======================================== */
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary via-blue-500 to-primary text-transparent bg-clip-text;
-    background-size: 200% auto;
-    animation: gradient 8s linear infinite;
-  }
-
-  .card-hover {
-    @apply transition-all duration-300 hover: scale-[1.02] hover:shadow-lg;
-  }
-
-  .nav-indicator {
-    @apply relative before: absolute before:left-0 before:bottom-0 before:h-[2px] before:w-0 before:bg-primary before:transition-all before:duration-300 hover:before:w-full;
-  }
 }
 
 html {
@@ -112,12 +177,12 @@ html {
     radial-gradient(circle at 20% 20%,
       hsl(217 91% 60% / 0.04),
       transparent 40%),
-    hsl(var(--background));
+    var(--background);
 }
 
 ::selection {
-  background: hsl(var(--primary) / 0.3);
-  color: hsl(var(--foreground));
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--foreground);
 }
 
 @keyframes gradient {

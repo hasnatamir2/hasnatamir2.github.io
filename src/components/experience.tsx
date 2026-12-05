@@ -1,10 +1,16 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { MapPin, ChevronDown, GraduationCap } from 'lucide-react'
 import type { Experience } from '../types/content'
 import { cn } from '../lib/utils'
-import Badge from './ui/badge'
+import { Badge } from './ui/badge'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from './ui/accordion'
 import BottomSheet from './ui/bottom-sheet'
 
 export default function Experience({
@@ -12,12 +18,10 @@ export default function Experience({
 }: {
   experiences: Experience[]
 }) {
-  const [expandedId, setExpandedId] = useState<string | number | null>(null)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   const [selectedExperience, setSelectedExperience] =
     useState<Experience | null>(null)
   const [isMobile, setIsMobile] = useState(false)
-  const contentRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
-  const [heights, setHeights] = useState<{ [key: string]: number }>({})
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 1023px)')
@@ -30,29 +34,16 @@ export default function Experience({
     return () => query.removeEventListener('change', updateLayout)
   }, [])
 
-  useEffect(() => {
-    const measureContent = () => {
-      const newHeights: { [key: string]: number } = {}
-      Object.entries(contentRefs.current).forEach(([key, element]) => {
-        if (element) newHeights[key] = element.scrollHeight
-      })
-      setHeights(newHeights)
-    }
+  const idOf = (exp: Experience, index: number) =>
+    String(exp._id ?? exp.id ?? index)
 
-    const observer = new ResizeObserver(measureContent)
-    Object.values(contentRefs.current).forEach((element) => {
-      if (element) observer.observe(element)
-    })
-    measureContent()
-    return () => observer.disconnect()
-  }, [experiences])
-
-  const handleToggle = (experience: Experience, expId: string | number) => {
-    if (isMobile) {
-      setSelectedExperience(experience)
+  const handleValueChange = (value: string[]) => {
+    if (!isMobile) {
+      setExpandedId(value[0] ?? null)
       return
     }
-    setExpandedId((current) => (current === expId ? null : expId))
+    const index = experiences.findIndex((exp, i) => idOf(exp, i) === value[0])
+    setSelectedExperience(experiences[index] ?? null)
   }
 
   return (
@@ -74,17 +65,20 @@ export default function Experience({
             </p>
           </div>
 
-          <div className='space-y-0'>
+          <Accordion
+            value={!isMobile && expandedId ? [expandedId] : []}
+            onValueChange={handleValueChange}
+          >
             {experiences.map((exp, index) => {
-              const expId = exp._id ?? exp.id ?? index
+              const expId = idOf(exp, index)
               const isExpanded = !isMobile && expandedId === expId
-              const panelId = `experience-panel-${expId}`
               const isLast = index === experiences.length - 1
 
               return (
-                <div
+                <AccordionItem
                   key={expId}
-                  className='relative pb-10 pl-8 sm:pb-12 sm:pl-12'
+                  value={expId}
+                  className='relative pb-10 pl-8 not-last:border-b-0 sm:pb-12 sm:pl-12'
                 >
                   {!isLast && (
                     <div className='absolute bottom-0 left-[6px] top-2 w-px bg-border' />
@@ -96,8 +90,8 @@ export default function Experience({
                       index === 0
                         ? 'border-primary bg-primary shadow-lg shadow-primary/50'
                         : isExpanded
-                        ? 'scale-125 border-primary bg-primary/20'
-                        : 'border-muted-foreground bg-muted-foreground'
+                          ? 'scale-125 border-primary bg-primary/20'
+                          : 'border-muted-foreground bg-muted-foreground'
                     )}
                   />
 
@@ -105,23 +99,14 @@ export default function Experience({
                     className={cn(
                       'transition-all duration-300',
                       isExpanded
-                        ? 'border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-card shadow-lg shadow-primary/5'
+                        ? 'border border-primary/20 bg-linear-to-br from-primary/5 via-card to-card shadow-lg shadow-primary/5'
                         : 'border border-transparent bg-card/50 hover:border-border hover:shadow-md'
                     )}
                   >
-                    <button
-                      type='button'
-                      onClick={() => handleToggle(exp, expId)}
-                      aria-expanded={isMobile ? undefined : isExpanded}
+                    <AccordionTrigger
                       aria-haspopup={isMobile ? 'dialog' : undefined}
-                      aria-controls={
-                        isMobile
-                          ? selectedExperience
-                            ? 'experience-details'
-                            : undefined
-                          : panelId
-                      }
-                      className='group w-full p-4 text-left sm:p-5'
+                      icon={<></>}
+                      className='group block w-full cursor-pointer rounded-none p-4 text-left text-base font-normal hover:no-underline sm:p-5'
                     >
                       <div className='flex items-start justify-between gap-4'>
                         <div className='min-w-0 flex-1'>
@@ -158,7 +143,7 @@ export default function Experience({
                           </div>
                         </div>
 
-                        <div className='mt-1 flex-shrink-0'>
+                        <div className='mt-1 shrink-0'>
                           <ChevronDown
                             className={cn(
                               'h-5 w-5 -rotate-90 text-muted-foreground transition-transform duration-300 group-hover:text-primary lg:rotate-0',
@@ -167,34 +152,16 @@ export default function Experience({
                           />
                         </div>
                       </div>
-                    </button>
+                    </AccordionTrigger>
 
-                    <div
-                      id={panelId}
-                      aria-hidden={!isExpanded}
-                      inert={!isExpanded}
-                      style={{
-                        maxHeight: isExpanded ? `${heights[expId]}px` : '0px',
-                      }}
-                      className={cn(
-                        'hidden overflow-hidden transition-all duration-500 ease-in-out lg:block',
-                        isExpanded ? 'opacity-100' : 'opacity-0'
-                      )}
-                    >
-                      <div
-                        ref={(el) => {
-                          contentRefs.current[expId] = el
-                        }}
-                        className='border-t border-border/50 px-4 pb-5 sm:px-5 sm:pb-6'
-                      >
-                        <ExperienceDetails experience={exp} />
-                      </div>
-                    </div>
+                    <AccordionContent className='border-t border-border/50 px-4 pb-5 pt-0 sm:px-5 sm:pb-6'>
+                      <ExperienceDetails experience={exp} />
+                    </AccordionContent>
                   </div>
-                </div>
+                </AccordionItem>
               )
             })}
-          </div>
+          </Accordion>
         </div>
       </section>
 
@@ -254,11 +221,11 @@ function ExperienceDetails({ experience }: { experience: Experience }) {
         items?.length ? (
           <div key={title} className='mt-6'>
             <div className='mb-3 flex items-center gap-2'>
-              <div className='h-px flex-1 bg-gradient-to-r from-primary/50 to-transparent' />
+              <div className='h-px flex-1 bg-linear-to-r from-primary/50 to-transparent' />
               <p className='text-xs font-medium uppercase tracking-wider text-foreground'>
                 {title}
               </p>
-              <div className='h-px flex-1 bg-gradient-to-l from-primary/50 to-transparent' />
+              <div className='h-px flex-1 bg-linear-to-l from-primary/50 to-transparent' />
             </div>
             <ul className='space-y-2.5'>
               {items.map((item, index) => (
@@ -282,7 +249,7 @@ function ExperienceDetails({ experience }: { experience: Experience }) {
           </p>
           <div className='flex flex-wrap gap-2'>
             {experience.technologies.map((tech) => (
-              <Badge key={tech._id ?? tech.name} classNames='text-xs'>
+              <Badge key={tech._id ?? tech.name} className='text-xs'>
                 {tech.name}
               </Badge>
             ))}
