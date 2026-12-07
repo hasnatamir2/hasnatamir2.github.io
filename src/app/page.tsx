@@ -130,7 +130,7 @@ export default async function Home() {
         <Sidebar personalInfo={siteSettings} />
       </div>
 
-      <main id='main-content' className='pb-20 lg:ml-72 lg:pb-0'>
+      <main id='main-content' className='pb-[69px] sm:pb-[77px] lg:ml-72 lg:pb-0'>
         <Hero personalInfo={siteSettings} stats={siteSettings?.stats} />
 
         <Projects projects={projects} />
