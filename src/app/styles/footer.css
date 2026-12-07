@@ -3,13 +3,13 @@
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  height: calc(100vw / 3 + 66px);
-  min-height: 200px;
+  height: calc(100vw / 3 + 24px);
+  min-height: 140px;
 }
 
 .portfolio-footer-artwork {
   position: absolute;
-  bottom: 66px;
+  bottom: 0;
   left: 50%;
   width: 100%;
   aspect-ratio: 3 / 1;
@@ -27,8 +27,8 @@
 
 .portfolio-footer-fade {
   position: absolute;
-  inset: auto 0 66px;
-  height: 55px;
+  inset: auto 0 0;
+  height: 72px;
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--background) 96%, transparent),
@@ -40,24 +40,15 @@
 
 .portfolio-footer-caption {
   position: absolute;
-  inset: auto 0 72px;
+  inset: auto 0 4px;
   padding-inline: 24px;
   color: var(--foreground);
 }
 
 @media (min-width: 640px) {
-  .portfolio-footer {
-    height: calc(100vw / 3 + 74px);
-  }
-
-  .portfolio-footer-artwork,
-  .portfolio-footer-fade {
-    bottom: 74px;
-  }
-
   .portfolio-footer-caption {
     padding-inline: 40px;
-    bottom: 82px;
+    bottom: 12px;
   }
 }
 
@@ -66,11 +57,6 @@
     height: auto;
     aspect-ratio: 3 / 1;
     min-height: 300px;
-  }
-
-  .portfolio-footer-artwork,
-  .portfolio-footer-fade {
-    bottom: 0;
   }
 
   .portfolio-footer-caption {
